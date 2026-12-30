@@ -1,0 +1,181 @@
+Perfect! Let's do *1. Tic-Tac-Toe Game* - it's the easiest, looks best, and teachers love it for submission.
+
+I made it in *1 single file* - HTML + CSS + little JavaScript for logic. Just copy-paste, it will work.
+
+How to submit:
+1. Copy this full code
+2. Paste in Notepad -> Save as `index.html`
+3. Double click to play
+4. Upload this file to GitHub and paste link in your form
+
+Full Code:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe Game by Priydarshani and Sai </title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body {
+    background: #1a1a2e;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  h1 { font-size: 32px; margin-bottom: 5px; }
+  h1 span { color: #ff6b6b; }
+  p { color: #aaa; margin-bottom: 20px; }
+  .score-board {
+    display: flex; gap: 15px; margin-bottom: 20px;
+  }
+  .score {
+    background: #16213e; padding: 12px 20px;
+    border-radius: 12px; text-align: center;
+    border: 2px solid #0f3460;
+  }
+  .score b { display: block; font-size: 22px; color: #ffd93d; }
+  .score small { color: #aaa; }
+  #status {
+    font-size: 20px; font-weight: bold;
+    margin-bottom: 15px; color: #4ecdc4;
+    min-height: 28px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    grid-template-rows: repeat(3, 100px);
+    gap: 10px;
+    background: #0f3460;
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .cell {
+    background: #16213e;
+    border: none; border-radius: 12px;
+    font-size: 48px; font-weight: bold;
+    color: white; cursor: pointer;
+    transition: 0.2s;
+  }
+  .cell:hover { background: #1e3a5f; transform: scale(1.03); }
+  .cell.x { color: #ff6b6b; }
+  .cell.o { color: #4ecdc4; }
+  .cell.win { background: #ffd93d !important; color: #1a1a2e !important; }
+  button#reset {
+    margin-top: 20px; padding: 12px 30px;
+    font-size: 16px; font-weight: bold;
+    background: #ff6b6b; color: white;
+    border: none; border-radius: 25px;
+    cursor: pointer;
+  }
+  button#reset:hover { background: #ff5252; }
+  footer { margin-top: 15px; color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>Tic <span>Tac</span> Toe</h1>
+<p>2 Players • X vs O • First to 3 in a row wins!</p>
+
+<div class="score-board">
+  <div class="score"><b id="scoreX">0</b><small>Player X Wins</small></div>
+  <div class="score"><b id="scoreDraw">0</b><small>Draws</small></div>
+  <div class="score"><b id="scoreO">0</b><small>Player O Wins</small></div>
+</div>
+
+<div id="status">Player X's Turn</div>
+
+<div class="board" id="board">
+  <button class="cell" data-index="0"></button>
+  <button class="cell" data-index="1"></button>
+  <button class="cell" data-index="2"></button>
+  <button class="cell" data-index="3"></button>
+  <button class="cell" data-index="4"></button>
+  <button class="cell" data-index="5"></button>
+  <button class="cell" data-index="6"></button>
+  <button class="cell" data-index="7"></button>
+  <button class="cell" data-index="8"></button>
+</div>
+
+<button id="reset" onclick="resetGame()">🔄 Restart Game</button>
+<footer>Made by Priydarshani and Sai | Engineering Project</footer>
+
+<script>
+  let cells = document.querySelectorAll('.cell');
+  let statusText = document.getElementById('status');
+  let currentPlayer = 'X';
+  let gameActive = true;
+  let boardState = ["", "", "", "", "", "", "", "", ""];
+  let scoreX = 0, scoreO = 0, scoreDraw = 0;
+
+  let winPatterns = [
+    [0,1,2],[3,4,5],[6,7,8], // rows
+    [0,3,6],[1,4,7],[2,5,8], // columns
+    [0,4,8],[2,4,6]          // diagonals
+  ];
+
+  cells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      let index = cell.getAttribute('data-index');
+      if (boardState[index] !== "" || !gameActive) return;
+
+      boardState[index] = currentPlayer;
+      cell.textContent = currentPlayer;
+      cell.classList.add(currentPlayer.toLowerCase());
+
+      checkResult();
+    });
+  });
+
+  function checkResult() {
+    let win = false;
+    let winCombo = [];
+
+    for (let pattern of winPatterns) {
+      let [a,b,c] = pattern;
+      if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+        win = true; winCombo = pattern; break;
+      }
+    }
+
+    if (win) {
+      statusText.textContent = `🎉 Player ${currentPlayer} Wins!`;
+      winCombo.forEach(i => cells[i].classList.add('win'));
+      if (currentPlayer === 'X') { scoreX++; document.getElementById('scoreX').textContent = scoreX; }
+      else { scoreO++; document.getElementById('scoreO').textContent = scoreO; }
+      gameActive = false;
+      return;
+    }
+
+    if (!boardState.includes("")) {
+      statusText.textContent = "🤝 It's a Draw!";
+      scoreDraw++; document.getElementById('scoreDraw').textContent = scoreDraw;
+      gameActive = false;
+      return;
+    }
+
+    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+    statusText.textContent = `Player ${currentPlayer}'s Turn`;
+  }
+
+  function resetGame() {
+    boardState = ["", "", "", "", "", "", "", "", ""];
+    gameActive = true;
+    currentPlayer = 'X';
+    statusText.textContent = "Player X's Turn";
+    cells.forEach(cell => {
+      cell.textContent = "";
+      cell.classList.remove('x','o','win');
+    });
+  }
+</script>
+</body>
+</html>
+What to write in your form:
+*Select Your Game:* `1. Tic-Tac-Toe Game`
+
+Want me to also make you the *GitHub upload steps* - how to put this file on GitHub and get the link to paste in the form?
